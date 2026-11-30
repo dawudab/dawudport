@@ -1,15 +1,19 @@
 import React from 'react';
-import { InfoIcon } from '../icons';
+import SpriteAvatar, { CharacterOutfit } from '../SpriteAvatar';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL } from '@/constants';
 
-const InfoWindowContent: React.FC = () => {
+interface InfoWindowContentProps {
+  outfit?: CharacterOutfit;
+}
+
+const InfoWindowContent: React.FC<InfoWindowContentProps> = ({ outfit = 'red-green' }) => {
   return (
     <div className="h-full terminal-style p-4 sm:p-6 overflow-y-auto font-mono-body bg-[#e5e7eb] text-[#111827] text-[13px] sm:text-sm">
       {/* System Info Header */}
       <div className="border-b-2 border-[#808080] pb-5 mb-5">
         <div className="flex gap-4 items-center">
-          <div className="w-16 h-16 shrink-0 bg-white x11-inset p-2 flex items-center justify-center">
-            <InfoIcon className="w-full h-full" />
+          <div className="w-16 h-16 shrink-0 bg-[#1e2f38] x11-inset p-1 overflow-hidden flex items-center justify-center">
+            <SpriteAvatar outfit={outfit} mode="portrait" staticPose={true} size={56} />
           </div>
           <div className="min-w-0">
             <div className="font-pixel-ui text-xs text-[#1e3a5f] font-bold mb-1">
@@ -19,12 +23,12 @@ const InfoWindowContent: React.FC = () => {
               L3-OS Workstation
             </h2>
             <p className="text-xs text-[#374151] mt-1">
-              Web &amp; Application Development · System Modernization · Community Platforms
+              L3-OS is the digital portfolio of Dawud
             </p>
           </div>
         </div>
 
-        {/* Sanitized Metadata Matrix (Only Nationality alongside non-personal system metadata — no age or DOB) */}
+        {/* Metadata Matrix */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mt-4 pt-4 border-t border-[#808080]">
           <div className="p-2.5 bg-white x11-inset">
             <span className="text-[10px] font-pixel-ui text-[#4b5563] block">
@@ -39,7 +43,7 @@ const InfoWindowContent: React.FC = () => {
               SYSTEM
             </span>
             <span className="text-[#111827] font-semibold block mt-0.5">
-              L3-OS X11 Desktop
+              AI-Augmented Full-Stack Developer &amp; Product Builder
             </span>
           </div>
           <div className="p-2.5 bg-white x11-inset">
@@ -53,16 +57,26 @@ const InfoWindowContent: React.FC = () => {
         </div>
       </div>
 
-      {/* Non-Personal Overview */}
+      {/* System Overview Biography */}
       <div className="space-y-5 mb-6">
         <div>
           <h3 className="font-pixel-ui text-xs font-bold uppercase text-[#1e3a5f] mb-2">
             System Overview
           </h3>
-          <div className="bg-white x11-inset p-4 text-[#1f2937] space-y-2 leading-relaxed">
+          <div className="bg-white x11-inset p-4 text-[#1f2937] space-y-2.5 leading-relaxed">
             <p>
-              L3-OS is an interactive retro Linux desktop environment showcasing live web and
-              mobile applications, digital modernization services, and community-focused platforms.
+              Started out in the music space in 2008, creating websites and digital deliverables
+              for artists and musicians using early web-building tools like Forumotion, Freewebs
+              (Webs.com), Blogger, and early WordPress.
+            </p>
+            <p>
+              Spent over a decade as an established website creator and problem-solver before AI
+              tools existed—building and running real businesses—before adopting the very first
+              release of ChatGPT to take that workflow to the next level. This evolution has
+              allowed a greater focus on vision rather than intense technicals, while years of
+              previous hands-on work made transitioning into this new AI development age
+              effortless—applying that foundation to prompt and direct AI agents to create and
+              deliver work for both personal ventures and clients.
             </p>
           </div>
         </div>

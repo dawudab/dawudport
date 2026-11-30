@@ -11,6 +11,7 @@ const DesktopIcon: React.FC<DesktopIconProps> = ({ icon, label, isActive = false
   return (
     <button
       type="button"
+      data-desktop-icon={label}
       className="group flex flex-col items-center text-center w-[80px] md:w-[88px] cursor-pointer flex-shrink-0 focus:outline-none p-1.5"
       onClick={onClick}
     >

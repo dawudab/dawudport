@@ -4,25 +4,31 @@ interface BootScreenProps {
   onBootComplete: () => void;
 }
 
-const BOOT_STEPS: Array<{ text: string; delayMs: number }> = [
-  { text: 'Starting L3-OS...', delayMs: 150 },
-  { text: 'Loading desktop environment...', delayMs: 700 },
-  { text: 'Starting window manager...', delayMs: 1350 },
-  { text: 'Ready.', delayMs: 1950 },
+interface BootStep {
+  text: string;
+  delay: number;
+  progress: number;
+}
+
+const BOOT_STEPS: BootStep[] = [
+  { text: 'Starting L3-OS...', delay: 150, progress: 25 },
+  { text: 'Loading desktop environment...', delay: 700, progress: 55 },
+  { text: 'Starting window manager...', delay: 1350, progress: 85 },
+  { text: 'Ready.', delay: 1950, progress: 100 },
 ];
 
 const BootScreen: React.FC<BootScreenProps> = ({ onBootComplete }) => {
-  const [visibleSteps, setVisibleSteps] = useState(1);
-  const [progress, setProgress] = useState(20);
+  const [visibleStepCount, setVisibleStepCount] = useState(0);
+  const [progress, setProgress] = useState(10);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
 
     BOOT_STEPS.forEach((step, index) => {
       const t = setTimeout(() => {
-        setVisibleSteps(index + 1);
-        setProgress(Math.round(((index + 1) / BOOT_STEPS.length) * 100));
-      }, step.delayMs);
+        setVisibleStepCount(index + 1);
+        setProgress(step.progress);
+      }, step.delay);
       timers.push(t);
     });
 
@@ -31,14 +37,14 @@ const BootScreen: React.FC<BootScreenProps> = ({ onBootComplete }) => {
     }, 2450);
     timers.push(finishTimer);
 
-    const handleSkip = () => {
+    const handleKeySkip = () => {
       onBootComplete();
     };
+    window.addEventListener('keydown', handleKeySkip);
 
-    window.addEventListener('keydown', handleSkip);
     return () => {
       timers.forEach(clearTimeout);
-      window.removeEventListener('keydown', handleSkip);
+      window.removeEventListener('keydown', handleKeySkip);
     };
   }, [onBootComplete]);
 
@@ -50,41 +56,40 @@ const BootScreen: React.FC<BootScreenProps> = ({ onBootComplete }) => {
   return (
     <div
       onClick={onBootComplete}
-      role="button"
-      tabIndex={0}
-      aria-label="L3-OS startup screen, click or press any key to skip"
-      className="fixed inset-0 z-50 bg-[#111317] text-[#e5e7eb] font-mono-body p-4 sm:p-8 flex flex-col justify-center items-center cursor-pointer select-none overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#111317] text-[#d1d5db] font-mono-body p-6 sm:p-10 flex flex-col justify-between select-none cursor-pointer"
     >
-      <div className="w-[92vw] max-w-sm space-y-5">
-        {/* Clean Pixel Logo Header for L3-OS */}
-        <div className="border-b border-[#374151] pb-3 flex items-baseline justify-between gap-2">
-          <h1 className="font-pixel-ui text-xl sm:text-2xl font-bold text-white tracking-wider">
-            L3-OS
-          </h1>
-          <span className="font-mono-body text-xs text-[#9ca3af] truncate">
-            X11 Desktop Environment
-          </span>
+      <div className="max-w-xl w-full space-y-5">
+        {/* Classic Linux Console Header */}
+        <div className="border-b border-[#374151] pb-3 flex items-baseline justify-between">
+          <div>
+            <span className="font-pixel-ui text-white text-base sm:text-lg tracking-wider">
+              L3-OS
+            </span>
+            <p className="text-xs text-[#9ca3af] mt-0.5">
+              L3-OS is the digital portfolio of Dawud
+            </p>
+          </div>
+          <span className="text-xs text-[#9ca3af]">X11 Desktop</span>
         </div>
 
-        {/* Simple Startup Lines */}
-        <div className="space-y-2 text-xs sm:text-sm text-[#d1d5db] min-h-[96px]">
-          {BOOT_STEPS.slice(0, visibleSteps).map((step, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-2">
-              <span className="truncate">{step.text}</span>
-              <span className="text-xs font-pixel-ui text-[#93c5fd] shrink-0">OK</span>
+        {/* Clean Startup Status Lines */}
+        <div className="space-y-2 text-xs sm:text-sm">
+          {BOOT_STEPS.slice(0, visibleStepCount).map((step) => (
+            <div key={step.text} className="flex items-center gap-3">
+              <span className="text-[#4ade80] font-bold">OK</span>
+              <span className="text-[#f3f4f6]">{step.text}</span>
             </div>
           ))}
         </div>
 
-        {/* Classic Segmented Progress Bar */}
-        <div className="pt-3 border-t border-[#374151] space-y-2">
-          <div className="font-mono-body text-xs sm:text-sm text-white tabular-nums tracking-widest">
-            {progressBar} {progress}%
-          </div>
-          <div className="text-xs text-[#9ca3af]">
-            [Tap or press any key to skip]
-          </div>
+        {/* Text-Mode Segmented Progress Bar */}
+        <div className="pt-2 text-xs sm:text-sm text-[#93c5fd] font-mono-body">
+          {progressBar} {progress}%
         </div>
+      </div>
+
+      <div className="text-xs text-[#6b7280]">
+        Press any key or click anywhere to skip...
       </div>
     </div>
   );

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Project } from '../types';
+import SpriteAvatar, { CharacterOutfit } from './SpriteAvatar';
 
 interface ProjectDemoGameProps {
   project: Project;
   onClose: () => void;
+  outfit?: CharacterOutfit;
 }
 
 interface DemoMeta {
@@ -15,35 +17,35 @@ interface DemoMeta {
 const DEMO_META: Record<string, DemoMeta> = {
   qareeb: {
     title: 'Express Dispatch Simulator',
-    instruction: 'Move scooter (arrows/tap) to 🏪 Store, grab order, then deliver to 📍 Pin & confirm Bankily!',
+    instruction: 'Move your sprite character (arrows/tap) to 🏪 Store, grab order, then deliver to 📍 Pin & confirm Bankily!',
   },
   'nouakchott-energy-map': {
     title: 'Live Grid Outage Reporter & Forecaster',
-    instruction: 'Tap any Nouakchott district to report outages, dispatch fuel, or toggle backup power.',
+    instruction: 'Deploy your sprite engineer across Nouakchott districts to report outages, dispatch fuel, or toggle backup power.',
   },
   'charity-trash-bounties': {
     title: 'Clean City Bounty Loop',
-    instruction: 'Tap littered blocks to Fund Sadaqah -> Dispatch Worker -> Verify & Release Payout.',
+    instruction: 'Tap littered blocks to Fund Sadaqah -> Dispatch Your Sprite Character -> Verify & Release Payout.',
   },
   shtreli: {
     title: 'Local Market Deal Hunter',
-    instruction: 'Compare seller price vs. market value and snag verified local deals within your MRU budget.',
+    instruction: 'Compare seller price vs. market value with your trader mascot and snag verified local deals within your MRU budget.',
   },
   'mahdara-al-andalous': {
     title: 'Classical Curriculum & Verse Builder',
-    instruction: 'Pair each classical Mahdara term with its scholarly meaning to complete the scroll.',
+    instruction: 'Study alongside your sprite scholar—pair each classical Mahdara term with its scholarly meaning.',
   },
   'global-resistance-network': {
     title: 'OSINT Signal Tracker',
-    instruction: 'Tap pulsing radar hotspots, inspect confidence telemetry, and verify or filter signals.',
+    instruction: 'Tap pulsing radar hotspots with your OSINT operator, inspect confidence telemetry, and verify or filter signals.',
   },
   'islamic-contracts': {
     title: 'Shariah-Compliant Contract Builder',
-    instruction: 'Select the matching Fiqh structure, check all 3 Shariah clauses, and seal the block.',
+    instruction: 'Select the matching Fiqh structure, check all 3 Shariah clauses, and have your sprite seal the block.',
   },
   'al-jisr-institute': {
     title: 'Language Bridge Matcher',
-    instruction: 'Match Arabic & English phrases to walk learner and instructor across the bridge.',
+    instruction: 'Match Arabic & English phrases to walk your sprite characters across the bridge to meet in the middle.',
   },
 };
 
@@ -67,8 +69,11 @@ const randomFreeCell = (exclude: string[]): { x: number; y: number } => {
   return candidates[Math.floor(Math.random() * candidates.length)] || { x: 0, y: 0 };
 };
 
-const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
-  const [scooter, setScooter] = useState({ x: 0, y: 3 });
+const QareebDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
+  const [heroPos, setHeroPos] = useState({ x: 0, y: 3 });
   const [store, setStore] = useState({ x: 0, y: 0 });
   const [customer, setCustomer] = useState({ x: 5, y: 0 });
   const [carrying, setCarrying] = useState(false);
@@ -92,19 +97,19 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
   const tryMove = useCallback(
     (dx: number, dy: number) => {
       if (timeLeft <= 0 || awaitingBankily) return;
-      const nx = scooter.x + dx;
-      const ny = scooter.y + dy;
+      const nx = heroPos.x + dx;
+      const ny = heroPos.y + dy;
       if (nx < 0 || nx >= GRID_W || ny < 0 || ny >= GRID_H) return;
       if (OBSTACLES.has(`${nx},${ny}`)) return;
 
-      setScooter({ x: nx, y: ny });
+      setHeroPos({ x: nx, y: ny });
       if (!carrying && nx === store.x && ny === store.y) {
         setCarrying(true);
       } else if (carrying && nx === customer.x && ny === customer.y) {
         setAwaitingBankily(true);
       }
     },
-    [scooter.x, scooter.y, timeLeft, awaitingBankily, carrying, store.x, store.y, customer.x, customer.y]
+    [heroPos.x, heroPos.y, timeLeft, awaitingBankily, carrying, store.x, store.y, customer.x, customer.y]
   );
 
   useEffect(() => {
@@ -128,9 +133,9 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
   }, [tryMove]);
 
   const confirmBankily = () => {
-    const nextStore = randomFreeCell([`${scooter.x},${scooter.y}`]);
+    const nextStore = randomFreeCell([`${heroPos.x},${heroPos.y}`]);
     const nextCustomer = randomFreeCell([
-      `${scooter.x},${scooter.y}`,
+      `${heroPos.x},${heroPos.y}`,
       `${nextStore.x},${nextStore.y}`,
     ]);
     setStore(nextStore);
@@ -152,24 +157,24 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
             ? 'Arrived at Customer Pin!'
             : carrying
             ? 'Order Picked Up -> Head to 📍 Pin'
-            : 'Head to 🏪 Grocer to Pick Up Order'}
+            : 'Move Sprite to 🏪 Grocer to Pick Up Order'}
         </span>
         <span className="font-mono-body font-bold text-[#15803d] tabular-nums">
           {mruEarned} MRU
         </span>
       </div>
 
-      {/* 6x4 Nouakchott Street Grid */}
+      {/* 6x4 Nouakchott Street Grid starring your 2D Sprite Character */}
       <div className="bg-[#1b262c] x11-inset p-2">
         <div className="grid grid-cols-6 gap-1">
           {Array.from({ length: GRID_H }).map((_, y) =>
             Array.from({ length: GRID_W }).map((__, x) => {
               const key = `${x},${y}`;
               const isObs = OBSTACLES.has(key);
-              const isScooter = scooter.x === x && scooter.y === y;
+              const isHero = heroPos.x === x && heroPos.y === y;
               const isStore = store.x === x && store.y === y;
               const isCustomer = customer.x === x && customer.y === y;
-              const isAdjacent = Math.abs(scooter.x - x) + Math.abs(scooter.y - y) === 1;
+              const isAdjacent = Math.abs(heroPos.x - x) + Math.abs(heroPos.y - y) === 1;
 
               return (
                 <button
@@ -177,14 +182,14 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
                   type="button"
                   onClick={() => {
                     if (isAdjacent) {
-                      tryMove(x - scooter.x, y - scooter.y);
+                      tryMove(x - heroPos.x, y - heroPos.y);
                     }
                   }}
-                  className={`h-11 sm:h-12 flex items-center justify-center text-sm font-pixel-ui border ${
+                  className={`h-12 sm:h-13 flex items-center justify-center text-sm font-pixel-ui border overflow-hidden relative ${
                     isObs
                       ? 'bg-[#374151] border-[#4b5563] cursor-not-allowed'
-                      : isScooter
-                      ? 'bg-[#f59e0b] border-[#fef3c7] text-[#111827]'
+                      : isHero
+                      ? 'bg-[#f59e0b]/30 border-[#fde047] text-[#111827]'
                       : isCustomer && carrying
                       ? 'bg-[#7f1d1d] border-[#ef4444] text-white animate-pulse'
                       : isStore && !carrying
@@ -195,7 +200,21 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
                   }`}
                   title={isObs ? 'Traffic Jam' : 'Tap adjacent street to move'}
                 >
-                  {isScooter ? '🛵' : isObs ? '🚧' : isStore && !carrying ? '🏪' : isCustomer ? '📍' : ''}
+                  {isHero ? (
+                    <SpriteAvatar
+                      outfit={outfit}
+                      pose={awaitingBankily ? 'wave' : carrying ? 'run-right' : 'walk-right'}
+                      size={44}
+                    />
+                  ) : isObs ? (
+                    '🚧'
+                  ) : isStore && !carrying ? (
+                    '🏪'
+                  ) : isCustomer ? (
+                    '📍'
+                  ) : (
+                    ''
+                  )}
                 </button>
               );
             })
@@ -210,7 +229,7 @@ const QareebDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
           onClick={confirmBankily}
           className="w-full min-h-[42px] x11-btn-primary px-4 py-2 font-pixel-ui text-xs font-bold cursor-pointer"
         >
-          [ Confirm Bankily Payment (+250 MRU & +8s) ]
+          [ Confirm Bankily Payment (+250 MRU &amp; +8s) ]
         </button>
       ) : (
         <div className="flex items-center justify-between gap-2">
@@ -254,7 +273,10 @@ const INITIAL_DISTRICTS: DistrictNode[] = [
   { id: 'ry', name: 'Riyad', status: 'fuel_low', backupGen: false, reported: false },
 ];
 
-const EnergyMapDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const EnergyMapDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [districts, setDistricts] = useState<DistrictNode[]>(INITIAL_DISTRICTS);
   const [selectedId, setSelectedId] = useState<string>('ar');
   const [reportsVerified, setReportsVerified] = useState(0);
@@ -266,7 +288,6 @@ const EnergyMapDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onSt
     onStatusChange(`Grid Stability: ${stability}% | Reports: ${reportsVerified}`);
   }, [stability, reportsVerified, onStatusChange]);
 
-  // Simulate dynamic Nouakchott power/fuel shifts
   useEffect(() => {
     const interval = setInterval(() => {
       setDistricts((prev) => {
@@ -335,13 +356,19 @@ const EnergyMapDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onSt
               key={d.id}
               type="button"
               onClick={() => setSelectedId(d.id)}
-              className={`p-2 border-2 text-left cursor-pointer transition-transform ${colorCls} ${
+              className={`p-2 border-2 text-left cursor-pointer transition-transform relative ${colorCls} ${
                 isSelected ? 'ring-2 ring-white' : ''
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-pixel-ui text-[10px] font-bold truncate">{d.name}</span>
-                {d.backupGen && <span className="text-[10px]" title="Solar/Backup Gen Active">⚡</span>}
+                {isSelected && (
+                  <SpriteAvatar
+                    outfit={outfit}
+                    pose={d.status === 'online' ? 'wave' : 'taunt'}
+                    size={26}
+                  />
+                )}
               </div>
               <div className="text-[10px] font-mono-body mt-1 uppercase opacity-90">
                 {d.status === 'online' ? 'ONLINE' : d.status === 'fuel_low' ? 'FUEL LOW' : 'OUTAGE'}
@@ -354,13 +381,24 @@ const EnergyMapDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onSt
 
       {selected && (
         <div className="x11-outset p-2.5 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-pixel-ui font-bold text-[#1e3a5f]">
-              Sector: {selected.name}
-            </span>
-            <span className="font-mono-body text-[11px] font-semibold">
-              {selected.backupGen ? 'Backup Gen ON' : 'Grid Only'}
-            </span>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <div className="bg-[#0d1b24] x11-inset p-0.5">
+                <SpriteAvatar
+                  outfit={outfit}
+                  pose={selected.status === 'online' ? 'wave' : 'martial'}
+                  size={36}
+                />
+              </div>
+              <div>
+                <div className="font-pixel-ui font-bold text-[#1e3a5f]">
+                  Engineer deployed: {selected.name}
+                </div>
+                <div className="font-mono-body text-[11px] text-[#374151]">
+                  {selected.backupGen ? 'Backup Gen ON' : 'Grid Power Only'}
+                </div>
+              </div>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
             <button
@@ -411,7 +449,10 @@ const INITIAL_BLOCKS: CityBlock[] = [
   { id: 'b6', name: 'El Mina Port', stage: 'clearing' },
 ];
 
-const TrashBountyDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const TrashBountyDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [blocks, setBlocks] = useState<CityBlock[]>(INITIAL_BLOCKS);
   const [workerPayouts, setWorkerPayouts] = useState(20);
   const [bagsCleared, setBagsCleared] = useState(2);
@@ -458,25 +499,21 @@ const TrashBountyDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ on
     <div className="space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-[#11221e] x11-inset p-2">
         {blocks.map((b) => {
-          const styleMap: Record<BlockStage, { bg: string; icon: string; cta: string }> = {
+          const styleMap: Record<BlockStage, { bg: string; cta: string }> = {
             littered: {
               bg: 'bg-[#374151] border-[#9ca3af] text-white',
-              icon: '🗑️',
               cta: '1. Fund $10 Bounty',
             },
             funded: {
               bg: 'bg-[#78350f] border-[#fbbf24] text-[#fef3c7]',
-              icon: '🪙',
-              cta: '2. Dispatch Worker',
+              cta: '2. Dispatch Sprite',
             },
             clearing: {
               bg: 'bg-[#1e3a5f] border-[#38bdf8] text-white',
-              icon: '🧹',
               cta: '3. Verify & Payout',
             },
             clean: {
               bg: 'bg-[#14532d] border-[#4ade80] text-[#dcfce7]',
-              icon: '🌳',
               cta: 'Clean Park ✓',
             },
           };
@@ -487,11 +524,19 @@ const TrashBountyDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ on
               key={b.id}
               type="button"
               onClick={() => advanceBlock(b.id)}
-              className={`p-2.5 border-2 flex flex-col justify-between gap-2 text-left cursor-pointer ${cfg.bg}`}
+              className={`p-2.5 border-2 flex flex-col justify-between gap-1.5 text-left cursor-pointer ${cfg.bg}`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-pixel-ui text-[10px] font-bold truncate">{b.name}</span>
-                <span className="text-sm">{cfg.icon}</span>
+                {b.stage === 'clearing' ? (
+                  <SpriteAvatar outfit={outfit} pose="walk-right" size={32} />
+                ) : b.stage === 'clean' ? (
+                  <SpriteAvatar outfit={outfit} pose="wave" size={30} />
+                ) : b.stage === 'funded' ? (
+                  <span className="text-sm">🪙</span>
+                ) : (
+                  <span className="text-sm">🗑️</span>
+                )}
               </div>
               <span className="font-mono-body text-[10px] font-bold underline">
                 {cfg.cta}
@@ -502,8 +547,11 @@ const TrashBountyDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ on
       </div>
 
       <div className="bg-white x11-inset px-3 py-2 flex items-center justify-between text-xs">
-        <span>Total Bags Cleared: <strong>{bagsCleared}</strong></span>
-        <span className="text-[#15803d] font-bold">Direct Sadaqah Payouts: ${workerPayouts}</span>
+        <div className="flex items-center gap-2">
+          <SpriteAvatar outfit={outfit} pose="walk-right" size={32} />
+          <span>Bags Cleared: <strong>{bagsCleared}</strong></span>
+        </div>
+        <span className="text-[#15803d] font-bold">Sadaqah Payouts: ${workerPayouts}</span>
       </div>
     </div>
   );
@@ -532,7 +580,10 @@ const LISTING_POOL: Omit<MarketListing, 'id'>[] = [
   { title: 'DSLR Camera Kit', icon: '📷', askPrice: 750, marketValue: 1080, verified: true },
 ];
 
-const ShtreliDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const ShtreliDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [budget, setBudget] = useState(5000);
   const [dealsCount, setDealsCount] = useState(0);
   const [netProfit, setNetProfit] = useState(0);
@@ -564,10 +615,19 @@ const ShtreliDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStat
 
   return (
     <div className="space-y-3">
-      <div className="bg-white x11-inset px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span>Remaining Budget: <strong>{budget} MRU</strong></span>
+      <div className="bg-white x11-inset px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2">
+          <div className="bg-[#1e2f38] x11-inset p-0.5">
+            <SpriteAvatar
+              outfit={outfit}
+              pose={netProfit > 0 ? 'wave' : 'idle'}
+              size={34}
+            />
+          </div>
+          <span>Budget: <strong>{budget} MRU</strong></span>
+        </div>
         <span className={netProfit >= 0 ? 'text-[#15803d] font-bold' : 'text-[#b91c1c] font-bold'}>
-          Portfolio Value Gain: {netProfit >= 0 ? `+${netProfit}` : netProfit} MRU
+          Portfolio Gain: {netProfit >= 0 ? `+${netProfit}` : netProfit} MRU
         </span>
       </div>
 
@@ -653,7 +713,10 @@ const MAHDARA_LEVELS: MahdaraLevel[] = [
   },
 ];
 
-const MahdaraDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const MahdaraDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [levelIdx, setLevelIdx] = useState(0);
   const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
   const [matchedIds, setMatchedIds] = useState<string[]>([]);
@@ -691,20 +754,27 @@ const MahdaraDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStat
     }
   };
 
-  // Fixed reverse visual ordering for meanings so it's always a matching puzzle
   const shuffledMeanings = [...level.pairs].reverse();
 
   return (
     <div className="space-y-3">
-      <div className="bg-[#162d30] text-[#fefce8] x11-inset px-3 py-2 flex items-center justify-between text-xs">
-        <span className="font-pixel-ui font-bold">{level.moduleName}</span>
-        <span className="text-[#fde047] font-mono-body">
+      <div className="bg-[#162d30] text-[#fefce8] x11-inset px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <SpriteAvatar
+            outfit={outfit}
+            pose={completedAll ? 'wave' : 'sit'}
+            size={36}
+          />
+          <span className="font-pixel-ui font-bold truncate">{level.moduleName}</span>
+        </div>
+        <span className="text-[#fde047] font-mono-body shrink-0">
           {completedAll ? 'Ijāzah Ready ✓' : `${matchedIds.length}/3 Matched`}
         </span>
       </div>
 
       {completedAll ? (
-        <div className="bg-[#fefce8] x11-inset p-4 text-center space-y-2">
+        <div className="bg-[#fefce8] x11-inset p-4 text-center space-y-2 flex flex-col items-center">
+          <SpriteAvatar outfit={outfit} pose="wave" size={56} />
           <div className="font-pixel-ui text-sm font-bold text-[#162d30]">
             Classical Curriculum Scroll Completed!
           </div>
@@ -791,7 +861,10 @@ const OSINT_TEMPLATES: Omit<OsintPing, 'id'>[] = [
   { region: 'Spoofed Beacon', headline: 'Synthetic GPS replay packet flagged', confidence: 28, xPct: 76, yPct: 44 },
 ];
 
-const GRNDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const GRNDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [pings, setPings] = useState<OsintPing[]>([
     { ...OSINT_TEMPLATES[0], id: 1 },
     { ...OSINT_TEMPLATES[3], id: 2 },
@@ -830,7 +903,7 @@ const GRNDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusCh
 
   return (
     <div className="space-y-3">
-      {/* Pixel World Radar */}
+      {/* Pixel World Radar with OSINT Operator Sprite */}
       <div className="relative h-36 bg-[#0b1520] x11-inset overflow-hidden">
         <div
           className="absolute inset-0 opacity-25"
@@ -842,6 +915,12 @@ const GRNDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusCh
         />
         <div className="absolute top-1.5 left-2 font-pixel-ui text-[10px] text-[#38bdf8]">
           GRN // LIVE OSINT RADAR
+        </div>
+
+        {/* OSINT Operator Sprite in bottom-left command corner */}
+        <div className="absolute bottom-1 left-2 flex items-center gap-1 bg-[#132a42]/90 border border-[#38bdf8] px-1.5 py-0.5">
+          <SpriteAvatar outfit={outfit} pose="taunt" size={32} />
+          <span className="font-pixel-ui text-[9px] text-[#7dd3fc]">OSINT OPS</span>
         </div>
 
         {pings.map((ping) => {
@@ -916,7 +995,10 @@ const CONTRACT_SCENARIOS: ContractScenario[] = [
   { prompt: 'Two partners pool capital and jointly manage a real estate venture.', expected: 'Musharakah' },
 ];
 
-const IslamicContractsDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const IslamicContractsDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [structure, setStructure] = useState<'Murabaha' | 'Mudarabah' | 'Musharakah'>('Murabaha');
   const [clauses, setClauses] = useState({ noRiba: true, assetBacked: false, noGharar: false });
@@ -946,16 +1028,21 @@ const IslamicContractsDemo: React.FC<{ onStatusChange: (s: string) => void }> = 
 
   return (
     <div className="space-y-3">
-      {/* Sealed Contract Chain */}
-      <div className="bg-[#162733] x11-inset p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {sealedBlocks.map((b, idx) => (
-          <React.Fragment key={`${b}-${idx}`}>
-            {idx > 0 && <span className="text-[#fde047] font-bold text-xs shrink-0">→</span>}
-            <span className="px-2 py-1 bg-[#1e3a5f] border border-[#38bdf8] text-white font-pixel-ui text-[10px] whitespace-nowrap shrink-0">
-              [{b}]
-            </span>
-          </React.Fragment>
-        ))}
+      {/* Sealed Contract Chain + Sprite Fiqh Auditor */}
+      <div className="bg-[#162733] x11-inset p-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {sealedBlocks.map((b, idx) => (
+            <React.Fragment key={`${b}-${idx}`}>
+              {idx > 0 && <span className="text-[#fde047] font-bold text-xs shrink-0">→</span>}
+              <span className="px-2 py-1 bg-[#1e3a5f] border border-[#38bdf8] text-white font-pixel-ui text-[10px] whitespace-nowrap shrink-0">
+                [{b}]
+              </span>
+            </React.Fragment>
+          ))}
+        </div>
+        <div className="shrink-0 flex items-center gap-1 bg-[#1e3a5f] border border-[#4ade80] px-1.5 py-0.5">
+          <SpriteAvatar outfit={outfit} pose="martial" size={30} />
+        </div>
       </div>
 
       <div className="bg-white x11-inset p-2.5 text-xs space-y-1">
@@ -1035,7 +1122,10 @@ const BRIDGE_PAIRS = [
   { id: 'dialogue', en: 'Cultural Dialogue', ar: 'حوار ثقافي' },
 ];
 
-const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatusChange }) => {
+const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
   const [selectedEn, setSelectedEn] = useState<string | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
   const [streak, setStreak] = useState(0);
@@ -1056,30 +1146,40 @@ const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
     }
   };
 
-  const progressPct = (matched.length / BRIDGE_PAIRS.length) * 42;
+  const isComplete = matched.length === BRIDGE_PAIRS.length;
+  const progressPct = (matched.length / BRIDGE_PAIRS.length) * 38;
   const reversedArabic = [...BRIDGE_PAIRS].reverse();
+  const partnerOutfit: CharacterOutfit = outfit === 'red-green' ? 'white-red' : 'red-green';
 
   return (
     <div className="space-y-3">
-      {/* Visual Bridge Progress */}
-      <div className="relative h-16 bg-[#1e3a4c] x11-inset overflow-hidden px-3">
+      {/* Visual Bridge Progress starring both 2D Sprite Outfits walking to meet in the middle */}
+      <div className="relative h-20 bg-[#1e3a4c] x11-inset overflow-hidden px-3">
         <div
-          className="absolute bottom-2 text-lg transition-all duration-300"
-          style={{ left: `${8 + progressPct}%` }}
-          title="Learner"
+          className="absolute bottom-2 transition-all duration-300"
+          style={{ left: `${6 + progressPct}%` }}
+          title="English Speaker"
         >
-          🧑‍🎓
+          <SpriteAvatar
+            outfit={outfit}
+            pose={isComplete ? 'wave' : 'walk-right'}
+            size={44}
+          />
         </div>
         <div
-          className="absolute bottom-2 text-lg transition-all duration-300"
-          style={{ right: `${8 + progressPct}%` }}
-          title="Instructor"
+          className="absolute bottom-2 transition-all duration-300"
+          style={{ right: `${6 + progressPct}%` }}
+          title="Arabic Instructor"
         >
-          👩‍🏫
+          <SpriteAvatar
+            outfit={partnerOutfit}
+            pose={isComplete ? 'wave' : 'walk-left'}
+            size={44}
+          />
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-2 bg-[#d4d0c8] border-t border-white" />
+        <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-[#d4d0c8] border-t border-white" />
         <div className="pt-1.5 text-center font-pixel-ui text-[10px] text-[#fde047]">
-          {matched.length === BRIDGE_PAIRS.length
+          {isComplete
             ? 'BRIDGE CONNECTED! EN ↔ عربي'
             : `Fluency Bridge: ${matched.length}/${BRIDGE_PAIRS.length}`}
         </div>
@@ -1141,7 +1241,11 @@ const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void }> = ({ onStatu
 /* -------------------------------------------------------------------------- */
 /* Modal Wrapper                                                              */
 /* -------------------------------------------------------------------------- */
-const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({ project, onClose }) => {
+const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({
+  project,
+  onClose,
+  outfit = 'red-green',
+}) => {
   const [resetCount, setResetCount] = useState(0);
   const [statusText, setStatusText] = useState('Ready');
 
@@ -1153,22 +1257,22 @@ const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({ project, onClose }) =
   const renderDemoBody = () => {
     switch (project.id) {
       case 'qareeb':
-        return <QareebDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <QareebDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'nouakchott-energy-map':
-        return <EnergyMapDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <EnergyMapDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'charity-trash-bounties':
-        return <TrashBountyDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <TrashBountyDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'shtreli':
-        return <ShtreliDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <ShtreliDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'mahdara-al-andalous':
-        return <MahdaraDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <MahdaraDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'global-resistance-network':
-        return <GRNDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <GRNDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'islamic-contracts':
-        return <IslamicContractsDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <IslamicContractsDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'al-jisr-institute':
       default:
-        return <AlJisrDemo key={resetCount} onStatusChange={setStatusText} />;
+        return <AlJisrDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
     }
   };
 
@@ -1232,7 +1336,7 @@ const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({ project, onClose }) =
             {meta.instruction}
           </div>
 
-          {/* Interactive Mini-Game Content */}
+          {/* Interactive Game Stage */}
           {renderDemoBody()}
         </div>
       </div>

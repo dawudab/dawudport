@@ -113,7 +113,7 @@ const ReadmeWindowContent: React.FC<ReadmeWindowContentProps> = ({ onOpenWindow 
 
       {/* Document Footer */}
       <div className="pt-3 border-t border-[#808080] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4b5563]">
-        <span>L3-OS Desktop Environment</span>
+        <span>L3-OS is the digital portfolio of Dawud</span>
         <span className="text-[#1e3a5f] font-semibold">{CONTACT_EMAIL}</span>
       </div>
     </div>

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { LoggedInUser } from '../types';
-import { InfoIcon } from './icons';
+import SpriteAvatar, { CharacterOutfit } from './SpriteAvatar';
 
 interface LoginScreenProps {
   onLogin: (user: LoggedInUser) => void;
+  outfit: CharacterOutfit;
 }
 
-const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
+const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, outfit }) => {
   const [password, setPassword] = useState('');
 
   const handleSignIn = (e: React.FormEvent) => {
@@ -34,17 +35,17 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
 
         {/* Classic Beveled Gray Dialog Body */}
         <div className="p-4 sm:p-5 space-y-4 text-[#111827]">
-          {/* Generic Retro Pixel User Icon & Label */}
+          {/* Static 2D Sprite Character Profile Picture (No movement, no Fit button) */}
           <div className="flex items-center gap-3.5 pb-3.5 border-b border-[#808080] shadow-[0_1px_0_#ffffff]">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-white x11-inset overflow-hidden flex items-center justify-center p-2">
-              <InfoIcon className="w-full h-full" />
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 bg-[#1e2f38] x11-inset overflow-hidden flex items-center justify-center p-1">
+              <SpriteAvatar outfit={outfit} mode="portrait" staticPose={true} size={56} />
             </div>
             <div className="min-w-0">
               <div className="font-pixel-ui text-sm sm:text-base font-bold text-[#111827]">
                 User Sign In
               </div>
               <div className="font-mono-body text-xs text-[#374151] mt-0.5">
-                L3-OS Desktop Environment
+                L3-OS is the digital portfolio of Dawud
               </div>
             </div>
           </div>

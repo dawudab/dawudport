@@ -4,14 +4,16 @@ import { PROJECTS_DATA } from '@/constants';
 import PixelProjectAnimation from '../PixelProjectAnimation';
 import ProjectDemoGame from '../ProjectDemoGame';
 import PulsingLight from '../PulsingLight';
+import { CharacterOutfit } from '../SpriteAvatar';
 
 interface ProjectCardProps {
   project: Project;
   index: number;
+  outfit: CharacterOutfit;
   onOpenDemo: (project: Project) => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onOpenDemo }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, outfit, onOpenDemo }) => {
   const readableStatus = project.statusText.replace('STATUS_', '').replace(/_/g, ' ');
 
   return (
@@ -42,7 +44,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onOpenDemo })
             </div>
           </div>
 
-          <PixelProjectAnimation projectId={project.id} projectName={project.name} />
+          <PixelProjectAnimation
+            projectId={project.id}
+            projectName={project.name}
+            outfit={outfit}
+          />
         </div>
 
         {/* 2. My Role */}
@@ -99,7 +105,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onOpenDemo })
   );
 };
 
-const ProjectsWindowContent: React.FC = () => {
+interface ProjectsWindowContentProps {
+  outfit?: CharacterOutfit;
+}
+
+const ProjectsWindowContent: React.FC<ProjectsWindowContentProps> = ({ outfit = 'red-green' }) => {
   const [activeDemoProject, setActiveDemoProject] = useState<Project | null>(null);
 
   return (
@@ -127,6 +137,7 @@ const ProjectsWindowContent: React.FC = () => {
             key={project.id}
             project={project}
             index={index}
+            outfit={outfit}
             onOpenDemo={setActiveDemoProject}
           />
         ))}
@@ -135,6 +146,7 @@ const ProjectsWindowContent: React.FC = () => {
       {activeDemoProject && (
         <ProjectDemoGame
           project={activeDemoProject}
+          outfit={outfit}
           onClose={() => setActiveDemoProject(null)}
         />
       )}

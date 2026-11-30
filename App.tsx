@@ -9,6 +9,7 @@ import ReadmeWindowContent from './components/windows/ReadmeWindowContent';
 import ProjectsWindowContent from './components/windows/ProjectsWindowContent';
 import ContactWindowContent from './components/windows/ContactWindowContent';
 import InfoWindowContent from './components/windows/InfoWindowContent';
+import DesktopCharacter, { CharacterOutfit } from './components/DesktopCharacter';
 import { WindowId, WindowInstance, OSStage, LoggedInUser } from './types';
 import {
   INITIAL_WINDOW_Z_INDEX,
@@ -35,6 +36,9 @@ const windowTitles: Record<WindowId, string> = {
   [WindowId.CONTACT]: 'Contact',
   [WindowId.INFO]: 'L3-OS — System Info',
 };
+
+const pickRandomOutfit = (): CharacterOutfit =>
+  Math.random() < 0.5 ? 'red-green' : 'white-red';
 
 const calculateWindowLayout = (
   winId: WindowId,
@@ -91,6 +95,8 @@ const calculateWindowLayout = (
 const App: React.FC = () => {
   const [osStage, setOsStage] = useState<OSStage>('booting');
   const [, setLoggedInUser] = useState<LoggedInUser>('User');
+  const [characterOutfit, setCharacterOutfit] = useState<CharacterOutfit>(() => pickRandomOutfit());
+  const [windowOpenCounter, setWindowOpenCounter] = useState(0);
 
   const [windows, setWindows] = useState<Record<WindowId, WindowInstance>>(() => {
     const initialViewportWidth = window.innerWidth;
@@ -126,6 +132,7 @@ const App: React.FC = () => {
   }, []);
 
   const handleLogout = useCallback(() => {
+    setCharacterOutfit(pickRandomOutfit());
     setOsStage('login');
   }, []);
 
@@ -170,6 +177,7 @@ const App: React.FC = () => {
       return newWindows;
     });
     setActiveWindowId(windowId);
+    setWindowOpenCounter((c) => c + 1);
   }, []);
 
   useEffect(() => {
@@ -200,30 +208,43 @@ const App: React.FC = () => {
       return newWindows;
     });
     setActiveWindowId(windowId);
+    setWindowOpenCounter((c) => c + 1);
   }, []);
 
   const minimizeWindow = useCallback(
     (id: WindowId) => {
-      setWindows((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], isMinimized: true },
-      }));
-      if (activeWindowId === id) {
-        setActiveWindowId(null);
-      }
+      setWindows((prev) => {
+        const updated = {
+          ...prev,
+          [id]: { ...prev[id], isMinimized: true },
+        };
+        if (activeWindowId === id) {
+          const remaining = (Object.values(updated) as WindowInstance[])
+            .filter((w) => w.isVisible && !w.isMinimized)
+            .sort((a, b) => b.zIndex - a.zIndex);
+          setActiveWindowId(remaining[0]?.id ?? null);
+        }
+        return updated;
+      });
     },
     [activeWindowId]
   );
 
   const closeWindow = useCallback(
     (id: WindowId) => {
-      setWindows((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], isVisible: false, isMinimized: false },
-      }));
-      if (activeWindowId === id) {
-        setActiveWindowId(null);
-      }
+      setWindows((prev) => {
+        const updated = {
+          ...prev,
+          [id]: { ...prev[id], isVisible: false, isMinimized: false },
+        };
+        if (activeWindowId === id) {
+          const remaining = (Object.values(updated) as WindowInstance[])
+            .filter((w) => w.isVisible && !w.isMinimized)
+            .sort((a, b) => b.zIndex - a.zIndex);
+          setActiveWindowId(remaining[0]?.id ?? null);
+        }
+        return updated;
+      });
     },
     [activeWindowId]
   );
@@ -251,11 +272,11 @@ const App: React.FC = () => {
           />
         );
       case WindowId.PROJECTS:
-        return <ProjectsWindowContent />;
+        return <ProjectsWindowContent outfit={characterOutfit} />;
       case WindowId.CONTACT:
         return <ContactWindowContent />;
       case WindowId.INFO:
-        return <InfoWindowContent />;
+        return <InfoWindowContent outfit={characterOutfit} />;
       default:
         return null;
     }
@@ -275,8 +296,10 @@ const App: React.FC = () => {
       {/* Stage B & C share the rotating wireframe globe over the slate-teal desktop wallpaper */}
       {osStage !== 'booting' && <GlobeCanvas />}
 
-      {/* Stage B: Retro Linux Display Manager / Login Window */}
-      {osStage === 'login' && <LoginScreen onLogin={handleLogin} />}
+      {/* Stage B: Retro Linux Display Manager / Login Window with Static Sprite Portrait */}
+      {osStage === 'login' && (
+        <LoginScreen onLogin={handleLogin} outfit={characterOutfit} />
+      )}
 
       {/* Stage C: L3-OS Desktop Environment */}
       {osStage === 'desktop' && (
@@ -311,6 +334,12 @@ const App: React.FC = () => {
               );
             })}
           </div>
+
+          <DesktopCharacter
+            outfit={characterOutfit}
+            activeWindowId={activeWindowId}
+            windowOpenCounter={windowOpenCounter}
+          />
 
           <StatusBar
             windows={windows}
