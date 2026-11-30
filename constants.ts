@@ -180,22 +180,6 @@ export const PROJECTS_DATA: Project[] = [
       'Deliver decentralized, uncensored frontline open-source intelligence (OSINT) and real-time geopolitical conflict tracking through an interactive global radar.',
   },
   {
-    id: 'islamic-contracts',
-    name: 'Islamic Contracts',
-    role: 'Creator, Founder, Project Manager & Lead Developer',
-    roleGroup: 'founder',
-    statusText: 'STATUS_WIP',
-    statusColor: 'yellow',
-    category: 'Islamic Finance · Digital Agreements',
-    launchUrl: 'https://studio--icontractchain.us-central1.hosted.app/',
-    description:
-      'Originally designed and developed for an Islamic finance course; currently an active work-in-progress exploring structured digital Islamic financial agreements.',
-    contribution:
-      'Designed and built the iContractChain web application, translating classical Fiqh al-Muamalat financial instruments into guided smart-contract templates and verification steps.',
-    missionGoal:
-      'Bring transparent, Shariah-compliant financial agreements (Murabaha, Mudarabah, Musharakah) onto digital ledger infrastructure with zero riba and verifiable asset backing.',
-  },
-  {
     id: 'al-jisr-institute',
     name: 'Al Jisr Institute',
     role: 'Lead Developer & Project Management',
