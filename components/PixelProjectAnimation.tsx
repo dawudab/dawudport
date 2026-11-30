@@ -111,6 +111,73 @@ const drawQareeb = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterO
   }
 };
 
+// 1b. DEVSYNC — Private workspace syncing dev code updates into plain-language owner cards
+const drawDevSync = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterOutfit) => {
+  // Deep slate workspace background with subtle grid
+  px(ctx, 0, 0, CANVAS_W, CANVAS_H, '#0f172a');
+  for (let x = 0; x < CANVAS_W; x += 16) px(ctx, x, 0, 1, CANVAS_H, '#1e293b');
+  for (let y = 0; y < CANVAS_H; y += 16) px(ctx, 0, y, CANVAS_W, 1, '#1e293b');
+
+  // Private Workspace Lock Header Bar
+  px(ctx, 56, 3, 48, 9, '#1e3a5f');
+  px(ctx, 57, 4, 46, 7, '#0f172a');
+  px(ctx, 60, 6, 4, 4, '#22c55e'); // lock body
+  px(ctx, 61, 5, 2, 1, '#86efac'); // lock shackle
+  px(ctx, 67, 7, 32, 2, '#93c5fd'); // workspace title bar
+
+  // Left: Developer Terminal Panel
+  px(ctx, 6, 14, 46, 34, '#334155');
+  px(ctx, 8, 16, 42, 30, '#020617');
+  // Animated code lines
+  const codePulse = Math.floor(t * 4) % 3;
+  px(ctx, 11, 20, 18, 2, '#38bdf8');
+  px(ctx, 11, 25, 28, 2, codePulse === 0 ? '#a855f7' : '#64748b');
+  px(ctx, 14, 30, 22, 2, codePulse === 1 ? '#38bdf8' : '#64748b');
+  px(ctx, 11, 35, 16, 2, codePulse === 2 ? '#22c55e' : '#475569');
+  // Blinking cursor
+  if (Math.floor(t * 3) % 2 === 0) {
+    px(ctx, 29, 35, 3, 2, '#fde047');
+  }
+
+  // Right: Business Owner Plain-Language Update Card
+  px(ctx, 108, 14, 46, 34, '#475569');
+  px(ctx, 110, 16, 42, 30, '#f8fafc');
+  px(ctx, 110, 16, 42, 6, '#1e3a5f');
+  px(ctx, 113, 18, 20, 2, '#ffffff');
+  // Plain-language summary lines + green check
+  px(ctx, 114, 26, 28, 2, '#334155');
+  px(ctx, 114, 31, 22, 2, '#64748b');
+  px(ctx, 114, 36, 16, 2, '#16a34a');
+
+  // Center Sync Bridge: Technical packet -> Plain-language translator -> Owner card
+  px(ctx, 54, 30, 52, 2, '#334155');
+  const cycle = (t * 0.55) % 1;
+  const packetX = Math.round(54 + cycle * 46);
+  const isTranslated = cycle >= 0.5;
+  px(ctx, packetX, 27, 8, 8, isTranslated ? '#22c55e' : '#38bdf8');
+  px(ctx, packetX + 2, 29, 4, 4, isTranslated ? '#dcfce7' : '#e0f2fe');
+
+  // Center Translator Node
+  const nodeGlow = Math.floor(t * 4) % 2 === 0;
+  px(ctx, 74, 23, 12, 16, '#1e3a5f');
+  px(ctx, 76, 25, 8, 12, nodeGlow ? '#16a34a' : '#15803d');
+  px(ctx, 78, 29, 4, 4, '#fde047');
+
+  // Developer sprite (left) & Owner sprite (right)
+  const devCol = Math.floor(t * 5) % 4;
+  drawSpriteCell(ctx, outfit, 11, devCol, 16, 35, 28, 28);
+
+  const ownerOutfit: CharacterOutfit = outfit === 'red-green' ? 'white-red' : 'red-green';
+  const ownerWave = Math.floor(t * 6) % 3;
+  drawSpriteCell(ctx, ownerOutfit, 36, ownerWave, 118, 35, 28, 28);
+
+  // Synced badge pulse when packet reaches owner
+  if (cycle > 0.8) {
+    px(ctx, 138, 36, 10, 8, '#16a34a');
+    px(ctx, 140, 38, 6, 4, '#dcfce7');
+  }
+};
+
 // 2. NOUAKCHOTT ENERGY MAP — Character patrolling & repairing power grid sectors
 const drawEnergyMap = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterOutfit) => {
   px(ctx, 0, 0, CANVAS_W, CANVAS_H, '#0d1b24');
@@ -522,6 +589,9 @@ const PixelProjectAnimation: React.FC<PixelProjectAnimationProps> = ({
       switch (projectId) {
         case 'qareeb':
           drawQareeb(ctx, elapsedSec, outfit);
+          break;
+        case 'devsync':
+          drawDevSync(ctx, elapsedSec, outfit);
           break;
         case 'nouakchott-energy-map':
           drawEnergyMap(ctx, elapsedSec, outfit);

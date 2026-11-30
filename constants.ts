@@ -84,6 +84,22 @@ export const PROJECTS_DATA: Project[] = [
       'Connect local restaurants, grocery stores, and bakeries in Mauritania directly with neighborhood customers through reliable express delivery and seamless local digital payments (Bankily).',
   },
   {
+    id: 'devsync',
+    name: 'DevSync',
+    role: 'Creator, Founder & Lead Developer',
+    roleGroup: 'founder',
+    statusText: 'STATUS_LIVE',
+    statusColor: 'green',
+    category: 'Developer Tools · Owner-Dev Collaboration',
+    launchUrl: 'https://devsync-f6864.web.app/',
+    description:
+      'Conceived, designed, and built from the ground up—private workspaces where developers share progress, changes, and updates with business owners in simple, non-technical language.',
+    contribution:
+      'Originated the product concept and architected, designed, and built the full-stack platform from the ground up, featuring private owner-developer workspaces and plain-language progress update flows.',
+    missionGoal:
+      'Make communication between business owners and developers simple and effortless so owners can clearly understand technical progress and product changes without jargon.',
+  },
+  {
     id: 'nouakchott-energy-map',
     name: 'Nouakchott Energy Map',
     role: 'Creator, Founder, Project Manager & Lead Developer',

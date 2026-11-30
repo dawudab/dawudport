@@ -19,6 +19,10 @@ const DEMO_META: Record<string, DemoMeta> = {
     title: 'Express Dispatch Simulator',
     instruction: 'Move your sprite character (arrows/tap) to 🏪 Store, grab order, then deliver to 📍 Pin & confirm Bankily!',
   },
+  devsync: {
+    title: 'Plain-Language Update Translator',
+    instruction: 'Translate each technical dev change into a simple, jargon-free update for the business owner in your private workspace.',
+  },
   'nouakchott-energy-map': {
     title: 'Live Grid Outage Reporter & Forecaster',
     instruction: 'Deploy your sprite engineer across Nouakchott districts to report outages, dispatch fuel, or toggle backup power.',
@@ -1239,6 +1243,220 @@ const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: Charac
 };
 
 /* -------------------------------------------------------------------------- */
+/* 1b. DevSync — Plain-Language Update Translator                             */
+/* -------------------------------------------------------------------------- */
+interface DevSyncUpdateItem {
+  id: string;
+  techChange: string;
+  options: Array<{
+    label: string;
+    isPlain: boolean;
+    feedback: string;
+  }>;
+}
+
+const DEVSYNC_UPDATES: DevSyncUpdateItem[] = [
+  {
+    id: 'auth-security',
+    techChange: 'refactor: migrate session JWTs to HttpOnly cookies + CSRF token check',
+    options: [
+      {
+        label: 'Swapped stateless bearer headers for HttpOnly cookie JWT rotation.',
+        isPlain: false,
+        feedback: 'Too technical — owners do not need JWT or header jargon.',
+      },
+      {
+        label: 'Upgraded login security so customer accounts stay safer from unauthorized access.',
+        isPlain: true,
+        feedback: 'Synced! Clear, accurate, and easy for the owner to understand.',
+      },
+      {
+        label: 'Changed some backend files in the auth folder.',
+        isPlain: false,
+        feedback: 'Too vague — the owner cannot tell what improved or why it matters.',
+      },
+    ],
+  },
+  {
+    id: 'search-speed',
+    techChange: 'perf: add Redis query cache + 300ms input debounce on catalog endpoint',
+    options: [
+      {
+        label: 'Product search now loads much faster and feels smoother when customers type.',
+        isPlain: true,
+        feedback: 'Synced! Focuses directly on the customer experience improvement.',
+      },
+      {
+        label: 'Implemented a 300ms debounce hook with Redis TTL invalidation.',
+        isPlain: false,
+        feedback: 'Too technical — debounce hooks and Redis TTLs are dev-only details.',
+      },
+      {
+        label: 'Touched the database and search bar.',
+        isPlain: false,
+        feedback: 'Too vague — does not explain the benefit to the business.',
+      },
+    ],
+  },
+  {
+    id: 'checkout-guard',
+    techChange: 'fix: enforce idempotency key on Stripe payment_intent webhook handler',
+    options: [
+      {
+        label: 'Added idempotency keys to the Stripe webhook listener.',
+        isPlain: false,
+        feedback: 'Still jargon-heavy — "idempotency" and "webhook" are unclear to owners.',
+      },
+      {
+        label: 'Updated checkout code.',
+        isPlain: false,
+        feedback: 'Too vague — leaves the owner guessing if checkout is broken or fixed.',
+      },
+      {
+        label: 'Fixed a checkout edge case so customers can never be accidentally charged twice.',
+        isPlain: true,
+        feedback: 'Synced! Explains the exact business risk prevented in plain English.',
+      },
+    ],
+  },
+];
+
+const DevSyncDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+  onStatusChange,
+  outfit,
+}) => {
+  const [stepIdx, setStepIdx] = useState(0);
+  const [syncedFeed, setSyncedFeed] = useState<Array<{ id: string; summary: string }>>([]);
+  const [feedback, setFeedback] = useState<string>(
+    'Select the clearest non-technical update to send to your business owner.'
+  );
+  const [justSynced, setJustSynced] = useState(false);
+
+  const isComplete = syncedFeed.length === DEVSYNC_UPDATES.length;
+  const current = DEVSYNC_UPDATES[Math.min(stepIdx, DEVSYNC_UPDATES.length - 1)];
+  const ownerOutfit: CharacterOutfit = outfit === 'red-green' ? 'white-red' : 'red-green';
+
+  useEffect(() => {
+    onStatusChange(
+      `Private Workspace | Synced Updates: ${syncedFeed.length}/${DEVSYNC_UPDATES.length}`
+    );
+  }, [syncedFeed.length, onStatusChange]);
+
+  const handleSelect = (option: DevSyncUpdateItem['options'][number]) => {
+    if (isComplete) return;
+    if (option.isPlain) {
+      setSyncedFeed((prev) => [...prev, { id: current.id, summary: option.label }]);
+      setFeedback(option.feedback);
+      setJustSynced(true);
+      setStepIdx((i) => Math.min(i + 1, DEVSYNC_UPDATES.length));
+    } else {
+      setJustSynced(false);
+      setFeedback(option.feedback);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Private Workspace Visual Stage */}
+      <div className="relative h-24 bg-[#0f172a] x11-inset overflow-hidden px-3 flex items-center justify-between">
+        <div className="absolute top-1.5 left-1/2 -translate-x-1/2 bg-[#1e3a5f] border border-[#60a5fa] px-2 py-0.5 font-pixel-ui text-[9px] text-[#93c5fd] whitespace-nowrap">
+          🔒 PRIVATE WORKSPACE · DEV ↔ OWNER
+        </div>
+
+        <div className="flex flex-col items-center pt-3">
+          <SpriteAvatar
+            outfit={outfit}
+            pose={justSynced || isComplete ? 'wave' : 'walk-right'}
+            size={42}
+          />
+          <span className="font-pixel-ui text-[9px] text-[#38bdf8]">DEV</span>
+        </div>
+
+        <div className="flex-1 mx-3 flex flex-col items-center gap-1 pt-3">
+          <div className="w-full h-2 bg-[#1e293b] border border-[#475569] overflow-hidden">
+            <div
+              className="h-full bg-[#22c55e] transition-all duration-300"
+              style={{ width: `${(syncedFeed.length / DEVSYNC_UPDATES.length) * 100}%` }}
+            />
+          </div>
+          <span className="font-mono-body text-[10px] text-[#dcfce7]">
+            {isComplete
+              ? 'All updates synced in plain English!'
+              : `Update ${stepIdx + 1} of ${DEVSYNC_UPDATES.length}`}
+          </span>
+        </div>
+
+        <div className="flex flex-col items-center pt-3">
+          <SpriteAvatar
+            outfit={ownerOutfit}
+            pose={justSynced || isComplete ? 'wave' : 'idle'}
+            size={42}
+          />
+          <span className="font-pixel-ui text-[9px] text-[#fde047]">OWNER</span>
+        </div>
+      </div>
+
+      {!isComplete ? (
+        <div className="space-y-2">
+          <div className="bg-[#020617] x11-inset p-2.5 text-[#38bdf8] font-mono-body text-xs">
+            <div className="font-pixel-ui text-[9px] text-[#94a3b8] uppercase mb-1">
+              Technical Dev Commit:
+            </div>
+            <div>$ {current.techChange}</div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="font-pixel-ui text-[10px] font-bold text-[#1e3a5f]">
+              Choose Plain-Language Update for Owner:
+            </div>
+            {current.options.map((opt, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleSelect(opt)}
+                className="w-full min-h-[38px] px-2.5 py-1.5 text-left font-mono-body text-xs x11-btn cursor-pointer"
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="bg-[#dcfce7] border border-[#16a34a] p-2.5 text-xs font-mono-body text-[#14532d] font-bold">
+          Workspace Synced! The business owner clearly understands every change without technical jargon.
+        </div>
+      )}
+
+      {/* Feedback Banner */}
+      <div
+        className={`px-2.5 py-1.5 text-xs font-mono-body x11-inset ${
+          justSynced || isComplete
+            ? 'bg-[#f0fdf4] text-[#15803d]'
+            : 'bg-white text-[#1e3a5f]'
+        }`}
+      >
+        {feedback}
+      </div>
+
+      {/* Owner's Plain-Language Feed */}
+      {syncedFeed.length > 0 && (
+        <div className="bg-white x11-inset p-2.5 space-y-1.5">
+          <div className="font-pixel-ui text-[10px] font-bold text-[#15803d] uppercase">
+            Owner Workspace Feed ({syncedFeed.length})
+          </div>
+          {syncedFeed.map((item) => (
+            <div key={item.id} className="text-xs font-mono-body text-[#111827] flex items-start gap-1.5">
+              <span className="text-[#16a34a] font-bold shrink-0">✓</span>
+              <span>{item.summary}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
 /* Modal Wrapper                                                              */
 /* -------------------------------------------------------------------------- */
 const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({
@@ -1258,6 +1476,8 @@ const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({
     switch (project.id) {
       case 'qareeb':
         return <QareebDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
+      case 'devsync':
+        return <DevSyncDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'nouakchott-energy-map':
         return <EnergyMapDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'charity-trash-bounties':
