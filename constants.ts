@@ -134,16 +134,16 @@ export const PROJECTS_DATA: Project[] = [
   {
     id: 'shtreli',
     name: 'Shtreli',
-    role: 'Co-Developer',
+    role: 'Junior / Assistant Developer',
     roleGroup: 'lead',
     statusText: 'STATUS_LIVE',
     statusColor: 'green',
     category: 'E-Commerce · Classifieds Marketplace',
     launchUrl: 'https://www.shterili.com/',
     description:
-      'Assisted with targeted development features and overall project direction.',
+      'Assisted the lead developer with Google Maps integration, UI header design, troubleshooting, and various other development tasks.',
     contribution:
-      'Implemented core marketplace listing features, multi-category search and filtering flows, and contributed to technical architecture and product direction.',
+      'Assisted the lead developer and completed all assigned tasks, including implementing Google Maps, designing the UI header, troubleshooting issues, and handling various other small tasks.',
     missionGoal:
       'Provide a fast, trusted peer-to-peer classifieds and e-commerce marketplace for local buyers and sellers to trade vehicles, electronics, property, and everyday goods.',
   },
