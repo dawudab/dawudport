@@ -19,7 +19,7 @@ const DEMO_META: Record<string, DemoMeta> = {
     title: 'Express Dispatch Simulator',
     instruction: 'Move your sprite character (arrows/tap) to 🏪 Store, grab order, then deliver to 📍 Pin & confirm Bankily!',
   },
-  devsync: {
+  devbrief: {
     title: 'Plain-Language Update Translator',
     instruction: 'Translate each technical dev change into a simple, jargon-free update for the business owner in your private workspace.',
   },
@@ -1243,9 +1243,9 @@ const AlJisrDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: Charac
 };
 
 /* -------------------------------------------------------------------------- */
-/* 1b. DevSync — Plain-Language Update Translator                             */
+/* 1b. DevBrief — Plain-Language Update Translator                            */
 /* -------------------------------------------------------------------------- */
-interface DevSyncUpdateItem {
+interface DevBriefUpdateItem {
   id: string;
   techChange: string;
   options: Array<{
@@ -1255,7 +1255,7 @@ interface DevSyncUpdateItem {
   }>;
 }
 
-const DEVSYNC_UPDATES: DevSyncUpdateItem[] = [
+const DEVBRIEF_UPDATES: DevBriefUpdateItem[] = [
   {
     id: 'auth-security',
     techChange: 'refactor: migrate session JWTs to HttpOnly cookies + CSRF token check',
@@ -1321,7 +1321,7 @@ const DEVSYNC_UPDATES: DevSyncUpdateItem[] = [
   },
 ];
 
-const DevSyncDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
+const DevBriefDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: CharacterOutfit }> = ({
   onStatusChange,
   outfit,
 }) => {
@@ -1332,23 +1332,23 @@ const DevSyncDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: Chara
   );
   const [justSynced, setJustSynced] = useState(false);
 
-  const isComplete = syncedFeed.length === DEVSYNC_UPDATES.length;
-  const current = DEVSYNC_UPDATES[Math.min(stepIdx, DEVSYNC_UPDATES.length - 1)];
+  const isComplete = syncedFeed.length === DEVBRIEF_UPDATES.length;
+  const current = DEVBRIEF_UPDATES[Math.min(stepIdx, DEVBRIEF_UPDATES.length - 1)];
   const ownerOutfit: CharacterOutfit = outfit === 'red-green' ? 'white-red' : 'red-green';
 
   useEffect(() => {
     onStatusChange(
-      `Private Workspace | Synced Updates: ${syncedFeed.length}/${DEVSYNC_UPDATES.length}`
+      `Private Workspace | Synced Updates: ${syncedFeed.length}/${DEVBRIEF_UPDATES.length}`
     );
   }, [syncedFeed.length, onStatusChange]);
 
-  const handleSelect = (option: DevSyncUpdateItem['options'][number]) => {
+  const handleSelect = (option: DevBriefUpdateItem['options'][number]) => {
     if (isComplete) return;
     if (option.isPlain) {
       setSyncedFeed((prev) => [...prev, { id: current.id, summary: option.label }]);
       setFeedback(option.feedback);
       setJustSynced(true);
-      setStepIdx((i) => Math.min(i + 1, DEVSYNC_UPDATES.length));
+      setStepIdx((i) => Math.min(i + 1, DEVBRIEF_UPDATES.length));
     } else {
       setJustSynced(false);
       setFeedback(option.feedback);
@@ -1376,13 +1376,13 @@ const DevSyncDemo: React.FC<{ onStatusChange: (s: string) => void; outfit: Chara
           <div className="w-full h-2 bg-[#1e293b] border border-[#475569] overflow-hidden">
             <div
               className="h-full bg-[#22c55e] transition-all duration-300"
-              style={{ width: `${(syncedFeed.length / DEVSYNC_UPDATES.length) * 100}%` }}
+              style={{ width: `${(syncedFeed.length / DEVBRIEF_UPDATES.length) * 100}%` }}
             />
           </div>
           <span className="font-mono-body text-[10px] text-[#dcfce7]">
             {isComplete
               ? 'All updates synced in plain English!'
-              : `Update ${stepIdx + 1} of ${DEVSYNC_UPDATES.length}`}
+              : `Update ${stepIdx + 1} of ${DEVBRIEF_UPDATES.length}`}
           </span>
         </div>
 
@@ -1476,8 +1476,8 @@ const ProjectDemoGame: React.FC<ProjectDemoGameProps> = ({
     switch (project.id) {
       case 'qareeb':
         return <QareebDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
-      case 'devsync':
-        return <DevSyncDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
+      case 'devbrief':
+        return <DevBriefDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'nouakchott-energy-map':
         return <EnergyMapDemo key={resetCount} onStatusChange={setStatusText} outfit={outfit} />;
       case 'charity-trash-bounties':

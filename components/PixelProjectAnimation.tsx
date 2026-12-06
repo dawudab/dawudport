@@ -111,8 +111,8 @@ const drawQareeb = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterO
   }
 };
 
-// 1b. DEVSYNC — Private workspace syncing dev code updates into plain-language owner cards
-const drawDevSync = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterOutfit) => {
+// 1b. DEVBRIEF — Private workspace syncing dev code updates into plain-language owner cards
+const drawDevBrief = (ctx: CanvasRenderingContext2D, t: number, outfit: CharacterOutfit) => {
   // Deep slate workspace background with subtle grid
   px(ctx, 0, 0, CANVAS_W, CANVAS_H, '#0f172a');
   for (let x = 0; x < CANVAS_W; x += 16) px(ctx, x, 0, 1, CANVAS_H, '#1e293b');
@@ -590,8 +590,8 @@ const PixelProjectAnimation: React.FC<PixelProjectAnimationProps> = ({
         case 'qareeb':
           drawQareeb(ctx, elapsedSec, outfit);
           break;
-        case 'devsync':
-          drawDevSync(ctx, elapsedSec, outfit);
+        case 'devbrief':
+          drawDevBrief(ctx, elapsedSec, outfit);
           break;
         case 'nouakchott-energy-map':
           drawEnergyMap(ctx, elapsedSec, outfit);

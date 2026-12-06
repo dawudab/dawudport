@@ -84,14 +84,14 @@ export const PROJECTS_DATA: Project[] = [
       'Connect local restaurants, grocery stores, and bakeries in Mauritania directly with neighborhood customers through reliable express delivery and seamless local digital payments (Bankily).',
   },
   {
-    id: 'devsync',
-    name: 'DevSync',
+    id: 'devbrief',
+    name: 'DevBrief',
     role: 'Creator, Founder & Lead Developer',
     roleGroup: 'founder',
     statusText: 'STATUS_LIVE',
     statusColor: 'green',
     category: 'Developer Tools · Owner-Dev Collaboration',
-    launchUrl: 'https://devsync-f6864.web.app/',
+    launchUrl: 'https://devbrief.app/',
     description:
       'Conceived, designed, and built from the ground up—private workspaces where developers share progress, changes, and updates with business owners in simple, non-technical language.',
     contribution:
@@ -107,7 +107,7 @@ export const PROJECTS_DATA: Project[] = [
     statusText: 'STATUS_LIVE',
     statusColor: 'green',
     category: 'Civic GIS · Utility & Fuel Foresight',
-    launchUrl: 'https://emernouk.ai.studio/',
+    launchUrl: 'https://nkcemap.com/',
     description:
       'Inspired by living in Nouakchott, this platform empowers the local community with real-time awareness and foresight around power outages and fuel availability—giving residents the tools to stay informed and proactive instead of left waiting. Designed and built the entire website end-to-end.',
     contribution:
